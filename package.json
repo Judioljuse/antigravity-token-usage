@@ -1,0 +1,19 @@
+{
+  "name": "antigravity-token-usage-plugin",
+  "version": "1.2.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "pack": "node scripts/pack-portable.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
+    "esbuild": "^0.25.0"
+  }
+}

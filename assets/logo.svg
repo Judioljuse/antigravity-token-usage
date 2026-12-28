@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Outer badge ring (stays within 14..114 for ~10% margin) -->
+  <rect x="16" y="16" width="96" height="96" rx="22" fill="#0F172A" stroke="#334155" stroke-width="2.5"/>
+  <!-- Subtle horizontal grid lines -->
+  <line x1="30" y1="42" x2="98" y2="42" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <line x1="30" y1="64" x2="98" y2="64" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <line x1="30" y1="86" x2="98" y2="86" stroke="#475569" stroke-width="2"/>
+  <!-- Token bars: cache read (blue) + uncached input (teal) + output (amber) -->
+  <rect x="34" y="64" width="12" height="22" rx="3" fill="#38BDF8"/>
+  <rect x="34" y="54" width="12" height="10" rx="2.5" fill="#F59E0B"/>
+  <rect x="52" y="48" width="12" height="38" rx="3" fill="#38BDF8"/>
+  <rect x="52" y="38" width="12" height="10" rx="2.5" fill="#2DD4BF"/>
+  <rect x="70" y="58" width="12" height="28" rx="3" fill="#38BDF8"/>
+  <rect x="70" y="44" width="12" height="14" rx="2.5" fill="#2DD4BF"/>
+  <rect x="70" y="36" width="12" height="8" rx="2" fill="#F59E0B"/>
+  <rect x="88" y="34" width="10" height="52" rx="3" fill="#60A5FA"/>
+  <!-- Spark / trend line -->
+  <path d="M36 50 L58 34 L76 32 L93 26" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="93" cy="26" r="4" fill="#F59E0B" stroke="#F8FAFC" stroke-width="1.5"/>
+  <!-- Bottom indicator dots -->
+  <circle cx="40" cy="99" r="3" fill="#38BDF8"/>
+  <circle cx="64" cy="99" r="3" fill="#2DD4BF"/>
+  <circle cx="88" cy="99" r="3" fill="#F59E0B"/>
+</svg>

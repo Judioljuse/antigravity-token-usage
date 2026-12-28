@@ -1,0 +1,18 @@
+{
+  "name": "token-usage",
+  "displayName": "Token Usage",
+  "version": "1.2.0",
+  "description": "Cross-platform (macOS/Windows/Linux) Antigravity token usage dashboard (MCP App) with cache hit rates, model breakdown, context peak alerts (>150k/300k), and multi-device sync via cloud folders or SSH.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Judioljuse",
+    "url": "https://github.com/Judioljuse"
+  },
+  "homepage": "https://github.com/Judioljuse/antigravity-token-usage",
+  "repository": "https://github.com/Judioljuse/antigravity-token-usage",
+  "suggestedPrompts": [
+    "Open the Token Usage dashboard and show my recent token consumption",
+    "Summarize my token usage and cache hit rate by model over the last 7 days",
+    "Find conversations with context peaks over 150k tokens"
+  ]
+}

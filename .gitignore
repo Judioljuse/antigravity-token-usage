@@ -1,0 +1,4 @@
+node_modules/
+dist/token-usage-portable/
+dist/token-usage-portable.zip
+.DS_Store

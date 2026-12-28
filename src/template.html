@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Token Usage</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <div id="app" class="shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="title-row">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="var(--surface-elevated)" stroke="var(--border-primary)" stroke-width="1.5"/>
+            <rect x="6" y="12" width="3" height="6" rx="1" fill="var(--tok-cache)"/>
+            <rect x="10.5" y="8" width="3" height="10" rx="1" fill="var(--tok-input)"/>
+            <rect x="15" y="6" width="3" height="12" rx="1" fill="var(--tok-output)"/>
+          </svg>
+          <h1>Token Usage</h1>
+          <span id="status-pill" class="status-pill hidden">更新中…</span>
+        </div>
+        <p id="subtitle" class="subtitle">正在读取本地 Antigravity 日志…</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="时间范围">
+          <button type="button" class="seg-btn" data-range="today">今天</button>
+          <button type="button" class="seg-btn" data-range="7d">近 7 天</button>
+          <button type="button" class="seg-btn active" data-range="30d">近 30 天</button>
+          <button type="button" class="seg-btn" data-range="all">全部</button>
+        </div>
+        <button type="button" id="sync-btn" class="btn btn-icon" title="多设备同步设置">
+          <span id="sync-status-dot" class="status-dot"></span>
+          <span id="sync-btn-label">多设备同步</span>
+        </button>
+        <button type="button" id="refresh-btn" class="btn btn-icon" title="刷新数据" aria-label="刷新数据">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/>
+            <path d="M13.5 2.5v3h-3"/>
+          </svg>
+          <span>刷新</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="filter-bar" aria-label="筛选条件">
+      <div class="filter-group">
+        <label class="filter-label" for="device-select">设备</label>
+        <select id="device-select" class="select-input">
+          <option value="all">全部设备</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label" for="model-select">模型</label>
+        <select id="model-select" class="select-input">
+          <option value="all">全部模型</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label" for="workspace-select">工作区</label>
+        <select id="workspace-select" class="select-input">
+          <option value="all">全部工作区</option>
+        </select>
+      </div>
+      <div class="filter-toggles">
+        <label class="toggle-chip">
+          <input type="checkbox" id="toggle-subagents" checked />
+          <span>含子任务</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="toggle-checkpoints" checked />
+          <span>含压缩</span>
+        </label>
+      </div>
+    </section>
+
+    <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+    <section class="kpi-grid" aria-label="核心指标">
+      <article class="kpi-card">
+        <div class="kpi-label">总 Token 消耗</div>
+        <div id="kpi-total" class="kpi-value">—</div>
+        <div id="kpi-total-sub" class="kpi-sub">—</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">净新增输入 + 输出</div>
+        <div id="kpi-active" class="kpi-value">—</div>
+        <div id="kpi-active-sub" class="kpi-sub">
+          <span class="dot dot-input"></span><span id="kpi-input-inline">—</span>
+          <span class="sep">·</span>
+          <span class="dot dot-output"></span><span id="kpi-output-inline">—</span>
+        </div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">缓存命中率</div>
+        <div id="kpi-cache-rate" class="kpi-value">—</div>
+        <div class="kpi-progress-track">
+          <div id="kpi-cache-bar" class="kpi-progress-fill" style="width: 0%"></div>
+        </div>
+        <div id="kpi-cache-sub" class="kpi-sub">—</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">最高上下文峰值</div>
+        <div id="kpi-peak" class="kpi-value">—</div>
+        <div id="kpi-peak-badges" class="kpi-badges"></div>
+      </article>
+    </section>
+
+    <section id="device-strip" class="device-strip hidden" aria-label="按设备分布"></section>
+
+    <section class="main-grid">
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h2>每日趋势</h2>
+            <p class="panel-desc" id="daily-meta">按本地时区聚合</p>
+          </div>
+          <div class="segmented segmented-sm" role="group" aria-label="图表视图模式">
+            <button type="button" class="seg-btn active" data-chart-mode="all">全部堆叠 (含缓存)</button>
+            <button type="button" class="seg-btn" data-chart-mode="active">净新增 + 输出</button>
+          </div>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item" data-legend="cache"><span class="dot dot-cache"></span>缓存读取</span>
+          <span class="legend-item"><span class="dot dot-input"></span>新增输入</span>
+          <span class="legend-item"><span class="dot dot-output"></span>输出</span>
+        </div>
+        <div id="daily-chart-wrap" class="chart-wrap">
+          <div class="empty-state">加载中…</div>
+        </div>
+      </article>
+
+      <article class="panel model-panel">
+        <div class="panel-header">
+          <div>
+            <h2>模型分布</h2>
+            <p class="panel-desc">点击模型行可联动筛选</p>
+          </div>
+          <button type="button" id="clear-model-btn" class="link-btn hidden">清除筛选</button>
+        </div>
+        <div id="model-list" class="model-list">
+          <div class="empty-state">加载中…</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel table-panel">
+      <div class="panel-header table-header">
+        <div>
+          <h2>对话明细 <span id="conv-count-badge" class="count-badge">0</span></h2>
+          <p class="panel-desc">点击任意对话查看轮次上下文增长曲线与逐轮明细</p>
+        </div>
+        <div class="table-controls">
+          <input type="search" id="search-input" class="search-input" placeholder="搜索对话标题、设备、工作区或模型…" />
+          <select id="sort-select" class="select-input" aria-label="排序方式">
+            <option value="total">按总 Token</option>
+            <option value="input">按净新增输入</option>
+            <option value="output">按输出</option>
+            <option value="peakContext">按上下文峰值</option>
+            <option value="lastActive">按最近活跃</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="col-title">对话</th>
+              <th class="col-model">主模型</th>
+              <th class="num">轮数</th>
+              <th class="num">新增输入</th>
+              <th class="num">缓存读取</th>
+              <th class="num">输出</th>
+              <th class="num">命中率</th>
+              <th class="num">上下文峰值</th>
+            </tr>
+          </thead>
+          <tbody id="conv-tbody">
+            <tr><td colspan="8" class="empty-cell">加载中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Drill-down Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="detail-drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <h2 id="drawer-title">对话详情</h2>
+        <div id="drawer-meta" class="drawer-meta"></div>
+      </div>
+      <button type="button" id="drawer-close" class="btn btn-icon btn-close" aria-label="关闭详情">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body">
+      <div class="empty-state">加载中…</div>
+    </div>
+  </aside>
+
+  <!-- Multi-device Sync Modal -->
+  <div id="sync-backdrop" class="modal-backdrop hidden" aria-hidden="true"></div>
+  <div id="sync-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <h2 id="sync-modal-title">多设备同步设置</h2>
+        <div class="drawer-meta">通过云盘/同步目录（OneDrive / iCloud / Syncthing / Dropbox / 坚果云）汇总 Mac 和 Windows</div>
+      </div>
+      <button type="button" id="sync-close" class="btn btn-icon btn-close" aria-label="关闭同步设置">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="sync-feedback" class="sync-feedback hidden"></div>
+      <div class="form-field">
+        <label for="sync-device-name">本机设备名称</label>
+        <input type="text" id="sync-device-name" class="text-input" placeholder="例如 MacBook 或 Windows" maxlength="64" />
+      </div>
+      <div class="form-field">
+        <label for="sync-dir-input">同步目录路径</label>
+        <input type="text" id="sync-dir-input" class="text-input mono" placeholder="例如 ~/OneDrive/AntigravityTokenUsage 或 C:\Users\...\OneDrive\AntigravityTokenUsage" />
+        <div id="sync-suggestions" class="sync-suggestions"></div>
+        <div class="field-hint">每台设备只写入自己的 <code class="mono">device-&lt;id&gt;.json</code>（无冲突），仅含每轮数值与元数据，<strong>不包含任何对话正文或思考内容</strong>。</div>
+      </div>
+      <div class="form-checks">
+        <label class="toggle-chip">
+          <input type="checkbox" id="sync-redact-titles" />
+          <span>隐藏对话标题（仅同步脱敏标题与用量数字）</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="sync-auto" checked />
+          <span>打开看板时自动同步</span>
+        </label>
+      </div>
+      <div class="form-field">
+        <label>已连接的设备</label>
+        <div id="sync-device-list" class="sync-device-list"></div>
+      </div>
+      <div id="sync-ssh-status" class="form-field hidden">
+        <label>SSH 自动双向同步</label>
+        <div id="sync-ssh-box" class="sync-device-row"></div>
+        <div class="field-hint">点击「刷新」或「保存并同步」会立即执行 Mac ↔ Windows 双向同步；平时打开看板也会在后台自动同步（最小间隔 5 分钟）。</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="sync-disable-btn" class="btn btn-danger-ghost">关闭同步</button>
+      <div class="modal-footer-right">
+        <button type="button" id="sync-cancel-btn" class="btn">取消</button>
+        <button type="button" id="sync-save-btn" class="btn btn-primary">保存并同步</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="chart-tooltip" class="chart-tooltip hidden" role="tooltip"></div>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>
